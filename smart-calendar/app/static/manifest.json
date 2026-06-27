@@ -1,0 +1,15 @@
+{
+  "name": "智能日程管家",
+  "short_name": "智能日程",
+  "description": "个人日程管理工具",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F9FAFB",
+  "theme_color": "#F9FAFB",
+  "lang": "zh-CN",
+  "icons": [
+    {"src": "/static/icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src": "/static/icon-512.png","sizes":"512x512","type":"image/png"}
+  ]
+}

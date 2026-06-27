@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F9FAFB">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📅</text></svg>">
+<link rel="manifest" href="/static/manifest.json">
+<title>智能日程管家</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- 顶部工具栏 -->
+  <header class="toolbar">
+    <h1 class="title">📅 智能日程管家</h1>
+    <div class="toolbar-right">
+      <button id="btn-login" class="btn btn-sm">登录</button>
+      <span id="user-info" class="user-info hidden"></span>
+      <button id="btn-logout" class="btn btn-sm btn-outline hidden">退出</button>
+    </div>
+  </header>
+
+  <!-- 学期 + 周选择器 -->
+  <nav class="semester-bar">
+    <select id="semester-select" class="select"><option value="">请先登录</option></select>
+    <div class="week-picker">
+      <button id="btn-week-prev" class="btn btn-sm" title="上一周">◀</button>
+      <select id="week-select" class="select select-sm"></select>
+      <button id="btn-week-next" class="btn btn-sm" title="下一周">▶</button>
+    </div>
+    <button id="btn-new-semester" class="btn btn-sm hidden">＋新建学期</button>
+    <button id="btn-import" class="btn btn-sm hidden">📥 导入课表</button>
+    <button id="btn-manage" class="btn btn-sm hidden">📋 课程管理</button>
+    <button id="btn-delete-semester" class="btn btn-sm btn-danger hidden">🗑 删除学期</button>
+  </nav>
+
+  <!-- 主区域 -->
+  <main class="main-area" id="main-area">
+    <!-- 课表视图 -->
+    <div id="calendar-view">
+      <div class="calendar-grid" id="calendar-grid"></div>
+      <footer class="legend" id="legend"></footer>
+    </div>
+    <!-- 课程管理面板（默认隐藏） -->
+    <div id="manage-panel" class="manage-panel hidden"></div>
+  </main>
+
+  <!-- 登录弹窗 -->
+  <div id="login-modal" class="modal hidden">
+    <div class="modal-box">
+      <h2>登录 / 注册</h2><p class="hint">首次使用自动注册</p>
+      <input id="login-email" type="text" placeholder="邮箱" class="input">
+      <input id="login-pass" type="password" placeholder="密码（至少6位）" class="input">
+      <div class="modal-btns"><button id="btn-submit-login" class="btn btn-primary">登录</button><button id="btn-close-login" class="btn">取消</button></div>
+      <p id="login-error" class="error hidden"></p>
+    </div>
+  </div>
+
+  <!-- 详情弹窗 -->
+  <div id="detail-modal" class="modal hidden">
+    <div class="modal-box modal-wide">
+      <h2 id="detail-title"></h2><div id="detail-body"></div>
+      <div class="modal-btns"><button id="btn-close-detail" class="btn">关闭</button></div>
+    </div>
+  </div>
+
+  <!-- 新建学期弹窗 -->
+  <div id="semester-modal" class="modal hidden">
+    <div class="modal-box">
+      <h2>新建学期</h2>
+      <label class="field-label">名称</label><input id="sem-name" class="input" placeholder="例：2026 春季学期">
+      <label class="field-label">类型</label><select id="sem-type" class="input"><option value="semester">普通学期</option><option value="break">假期</option></select>
+      <label class="field-label">起始日期</label><input id="sem-start" type="date" class="input">
+      <label class="field-label">总周数</label><input id="sem-weeks" type="number" value="18" min="1" max="52" class="input">
+      <div class="modal-btns"><button id="btn-submit-semester" class="btn btn-primary">创建</button><button id="btn-close-semester" class="btn">取消</button></div>
+      <p id="sem-error" class="error hidden"></p>
+    </div>
+  </div>
+
+  <!-- 导入弹窗 -->
+  <div id="import-modal" class="modal hidden">
+    <div class="modal-box modal-wide">
+      <h2>导入课表</h2><p class="hint">支持 .xls / .xlsx</p>
+      <label class="field-label">学期</label><select id="import-semester" class="input"></select>
+      <label class="field-label">文件</label><input id="import-file" type="file" accept=".xls,.xlsx" class="input">
+      <div id="import-preview" class="import-preview hidden"></div>
+      <p id="import-status" class="hint hidden"></p>
+      <p id="import-error" class="error hidden"></p>
+      <div class="modal-btns">
+        <button id="btn-submit-import" class="btn btn-primary">上传预览</button>
+        <button id="btn-confirm-import" class="btn btn-primary hidden">确认导入</button>
+        <button id="btn-close-import" class="btn">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 块编辑浮窗 -->
+  <div id="block-editor" class="block-editor hidden">
+    <div class="block-editor-box" id="block-editor-box">
+      <div class="block-editor-header"><span id="be-title"></span><button class="btn btn-sm" onclick="closeBlockEditor(true)">✕</button></div>
+      <div id="be-body"></div>
+      <div class="modal-btns">
+        <button class="btn btn-danger btn-sm" id="be-btn-delete" style="margin-right:auto">🗑 删除</button>
+        <button class="btn btn-sm" onclick="closeBlockEditor(true)">✓ 保存并关闭</button>
+      </div>
+    </div>
+  </div>
+  <div id="block-overlay" class="block-overlay hidden" onclick="closeBlockEditor(true)"></div>
+
+  <!-- 确认弹窗 -->
+  <div id="confirm-modal" class="modal hidden">
+    <div class="modal-box">
+      <h2 id="confirm-title">确认操作</h2>
+      <p id="confirm-msg"></p>
+      <div class="modal-btns"><button id="btn-confirm-yes" class="btn btn-primary">确认</button><button id="btn-confirm-no" class="btn">取消</button></div>
+    </div>
+  </div>
+
+</div>
+<script src="/static/js/app.js"></script>
+</body>
+</html>
